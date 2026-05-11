@@ -14,13 +14,12 @@ Those tasks are mirrored into Apple Reminders.
 
 ## Required properties
 
-| Property              | Type                         | Required | Purpose                                     |
-| --------------------- | ---------------------------- | -------: | ------------------------------------------- |
-| `Task`              | Title                        |      Yes | Main task title                             |
-| `Status`            | Status                       |      Yes | Determines whether the task should sync     |
-| `Apple Reminder ID` | Text / Rich text             |      Yes | Stores the linked Apple Reminder identifier |
-| `Deadline`          | Date                         | Optional | Used as the Apple Reminder due date         |
-| `Team`              | Select / Multi-select / Text | Optional | Used as the prefix in Apple Reminders       |
+| Property | Type | Required | Purpose |
+|---|---|---:|---|
+| `Task` | Title | Yes | Main task title |
+| `Status` | Status | Yes | Determines whether the task should sync |
+| `Deadline` | Date | Optional | Used as the Apple Reminder due date |
+| `Team` | Select / Multi-select / Text | Optional | Used as the prefix in Apple Reminders |
 
 ## Property details
 
@@ -48,19 +47,7 @@ If your title property has a different name, update this line in the script:
 const PROP_TITLE = "Task";
 ```
 
-For example:
-
-```javascript
-const PROP_TITLE = "Name";
-```
-
-or:
-
-```javascript
-const PROP_TITLE = "Title";
-```
-
-## `Status`
+### `Status`
 
 This property controls which tasks are synced.
 
@@ -89,12 +76,6 @@ Example:
 const STATUS_TO_SYNC = "Doing";
 ```
 
-or:
-
-```javascript
-const STATUS_TO_SYNC = "Active";
-```
-
 ## Status property type
 
 The script assumes that `Status` is a Notion `Status` property.
@@ -121,34 +102,15 @@ filter: {
 }
 ```
 
-## `Apple Reminder ID`
-
-This property should be a text/rich-text property.
-
-It stores the Apple Reminder identifier after a reminder is created.
-
-This is important because it allows the script to:
-
-- Avoid duplicate reminders
-- Update existing reminders
-- Recreate missing reminders when needed
-- Track which Notion page belongs to which Apple Reminder
-
-The property name must match the script config:
-
-```javascript
-const PROP_REMINDER_ID = "Apple Reminder ID";
-```
-
-Do not manually edit this property unless you are debugging.
-
-## `Deadline`
+### `Deadline`
 
 This should be a Notion date property.
 
 If a task has a deadline, the script sets the Apple Reminder due date.
 
 If the deadline is empty, the Apple Reminder is created without a due date.
+
+Date-only values such as `2026-05-09` are treated as local calendar dates so they stay on the expected day in Apple Reminders.
 
 The default config is:
 
@@ -158,19 +120,7 @@ const PROP_DEADLINE = "Deadline";
 
 If your database uses a different name, update the script.
 
-Example:
-
-```javascript
-const PROP_DEADLINE = "Due";
-```
-
-or:
-
-```javascript
-const PROP_DEADLINE = "Date";
-```
-
-## `Team`
+### `Team`
 
 This property is optional.
 
@@ -196,12 +146,6 @@ Supported `Team` property types:
 
 If the task has no team, the reminder title will just use the task title.
 
-Example:
-
-```text
-Buy groceries
-```
-
 The default config is:
 
 ```javascript
@@ -210,12 +154,12 @@ const PROP_TEAM = "Team";
 
 ## Example database
 
-| Task               | Status         | Deadline | Team     | Apple Reminder ID    |
-| ------------------ | -------------- | -------- | -------- | -------------------- |
-| Revise abstract    | In development | Tomorrow | Research | auto-filled          |
-| Buy groceries      | In development | Today    | Personal | auto-filled          |
-| Submit final draft | Done           | Friday   | Research | auto-filled or empty |
-| Read paper         | Not started    | None     | Research | empty                |
+| Task | Status | Deadline | Team |
+|---|---|---|---|
+| Revise abstract | In development | Tomorrow | Research |
+| Buy groceries | In development | Today | Personal |
+| Submit final draft | Done | Friday | Research |
+| Read paper | Not started | None | Research |
 
 Only the tasks with:
 
@@ -235,39 +179,22 @@ Team: Task
 
 Example:
 
-| Team     | Task            | Apple Reminder title      |
-| -------- | --------------- | ------------------------- |
+| Team | Task | Apple Reminder title |
+|---|---|---|
 | Research | Revise abstract | Research: Revise abstract |
-| Personal | Buy groceries   | Personal: Buy groceries   |
-| Empty    | Read paper      | Read paper                |
+| Personal | Buy groceries | Personal: Buy groceries |
+| Empty | Read paper | Read paper |
 
-## Stale reminder behavior
+## Refresh behavior
 
-A stale reminder means:
+The script fully refreshes the configured Apple Reminders list on each run.
 
-```text
-The reminder was created by the script,
-but the Notion task is no longer in the target status.
-```
+That means:
 
-By default, stale reminders are deleted.
+- active Notion tasks are recreated in Apple Reminders
+- tasks no longer in the target status disappear from Apple Reminders
+- manual edits, completion, or reordering in that Reminders list may be lost on the next sync
 
-```javascript
-const DELETE_STALE_REMINDERS = true;
-```
+Use a dedicated Reminders list for this script only.
 
-If you prefer to mark them as completed instead, use:
-
-```javascript
-const DELETE_STALE_REMINDERS = false;
-```
-
-Recommended setting:
-
-```javascript
-const DELETE_STALE_REMINDERS = true;
-```
-
-Reason:
-
-Apple Reminders should show only current active tasks. Notion already acts as the archive.
+If a sync fails after the list is cleared, run the script again to rebuild it from Notion.

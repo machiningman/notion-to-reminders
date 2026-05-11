@@ -1,6 +1,6 @@
 # Setup Guide
 
-This guide explains how to set up the Notion → Apple Reminders sync script.
+This guide explains how to set up the Notion -> Apple Reminders sync script.
 
 The sync flow is:
 
@@ -14,6 +14,8 @@ Apple Reminders
 
 Notion is treated as the source of truth. Apple Reminders is used as the iOS-friendly execution layer.
 
+Treat the synced Apple Reminders list as generated output from Notion. Completing, editing, or reorganizing reminders there is temporary and may be overwritten on the next sync.
+
 ## 1. Install Scriptable
 
 Install Scriptable on your iPhone, iPad, or Mac.
@@ -23,20 +25,15 @@ The script is designed to run inside Scriptable because Scriptable can access Ap
 ## 2. Create a Notion integration
 
 1. Open Notion.
-2. Go to **Settings → Connections**.
+2. Go to **Settings -> Connections**.
 3. Select **Develop or manage integrations**.
 4. Create a new internal integration.
-5. Make sure the integration has content capabilities that can both read content and update content.
+5. Make sure the integration has content capabilities that can read content.
 6. Copy the integration secret.
 
 The integration secret is your Notion API token.
 
-This script uses the integration to:
-
-- Read tasks from your Notion database
-- Write the linked Apple Reminder ID back into each synced page
-
-If the integration cannot update content, syncing may partially work but the script will fail to store `Apple Reminder ID`.
+This script only reads tasks from your Notion database. It does not write reminder IDs back into Notion.
 
 It usually looks like this:
 
@@ -81,7 +78,7 @@ a6287356dcd38271878d08d0d1ae6b0e
 
 Use the database ID, not the view ID.
 
-## 5. Create an Apple Reminders list
+## 5. Create a dedicated Apple Reminders list
 
 Open Apple Reminders and create a list named:
 
@@ -89,7 +86,9 @@ Open Apple Reminders and create a list named:
 Notion
 ```
 
-The script will create and update reminders inside this list.
+The script fully refreshes this list on each run.
+
+Do not use this list for unrelated manual reminders, because the script may delete and recreate everything inside it.
 
 You can use a different list name, but then you must update this line in the script:
 
@@ -113,38 +112,18 @@ const REMINDERS_LIST_NAME = "Notion";
 const PROP_TITLE = "Task";
 const PROP_STATUS = "Status";
 const PROP_DEADLINE = "Deadline";
-const PROP_REMINDER_ID = "Apple Reminder ID";
 const PROP_TEAM = "Team";
 
 const STATUS_TO_SYNC = "In development";
-const DELETE_STALE_REMINDERS = true;
 ```
 
 Make sure the Notion property names match your database exactly.
-
-Capitalization and spacing matter.
-
-For example:
-
-```text
-Apple Reminder ID
-```
-
-is different from:
-
-```text
-Apple reminder id
-Apple Reminders ID
-Reminder ID
-```
-
-The `Apple Reminder ID` property must already exist and must be editable by the integration because the script writes the linked reminder identifier back into Notion.
 
 ## 7. Run a small test
 
 Before using the script on real tasks, create a few test tasks.
 
-On the first run, Scriptable may ask for permission to access Apple Reminders. Allow it, or the script will not be able to create or update reminders.
+On the first run, Scriptable may ask for permission to access Apple Reminders. Allow it, or the script will not be able to create reminders.
 
 Example:
 
@@ -169,7 +148,7 @@ Research: Test task A
 Personal: Test task B
 ```
 
-## 8. Test stale reminder removal
+## 8. Test list refresh behavior
 
 Move one synced Notion task out of `In development`, for example to `Done`.
 
@@ -177,19 +156,10 @@ Run the script again.
 
 Expected behavior:
 
-- The matching Apple Reminder is removed.
+- The moved task no longer appears in Apple Reminders.
+- The script rebuilds the `Notion` Reminders list from the current Notion state.
 
-If you prefer stale reminders to be completed instead of deleted, change this line:
-
-```javascript
-const DELETE_STALE_REMINDERS = true;
-```
-
-to:
-
-```javascript
-const DELETE_STALE_REMINDERS = false;
-```
+If a sync fails after the list is cleared, run the script again to rebuild the list.
 
 ## 9. Optional: automate with Apple Shortcuts
 
@@ -205,7 +175,7 @@ Evening
 For example:
 
 ```text
-Shortcuts → Automation → Time of Day → Run Scriptable Script
+Shortcuts -> Automation -> Time of Day -> Run Scriptable Script
 ```
 
 Real-time sync is usually unnecessary. Periodic sync is simpler and more reliable.
@@ -215,6 +185,8 @@ Real-time sync is usually unnecessary. Periodic sync is simpler and more reliabl
 Use Notion for planning.
 
 Use Apple Reminders for the iOS widget and execution layer.
+
+Complete tasks in Notion. Changes made directly in the synced Reminders list will not persist.
 
 ```text
 Notion = source of truth

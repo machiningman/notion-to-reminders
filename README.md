@@ -7,15 +7,8 @@ Notion stays the source of truth. Apple Reminders becomes the execution layer fo
 ## What it does
 
 - Syncs Notion tasks where `Status = In development`
-- Creates and updates reminders in a dedicated Apple Reminders list
-- Removes or completes stale reminders when tasks leave the target status
-- Stores the linked Apple Reminder ID back in Notion to avoid duplicates
-
-Reminder title format:
-
-```text
-Team: Task
-```
+- Rebuilds a dedicated Apple Reminders list from the current Notion state on each run
+- Uses the reminder title format `Team: Task`
 
 Example:
 
@@ -29,14 +22,14 @@ Personal: Buy groceries
 - iPhone, iPad, or Mac with Apple Reminders
 - Scriptable
 - Notion account
-- Notion internal integration with content capabilities that can read and update content in the task database
+- Notion internal integration with content capabilities that can read content in the task database
 - A Notion database that matches the expected schema
 
 ## Quick Start
 
-1. Create a Notion internal integration with content capabilities for both read and update access.
+1. Create a Notion internal integration with read content access.
 2. Share your task database with that integration.
-3. Create an Apple Reminders list named `Notion`.
+3. Create a dedicated Apple Reminders list named `Notion`.
 4. Copy `scriptable/notion-to-reminders.js` into Scriptable.
 5. Update the config values in the script:
 
@@ -56,11 +49,8 @@ Your task database should include:
 
 - `Task` as the title property
 - `Status` as the sync status property
-- `Apple Reminder ID` as a writable text or rich-text property
 - Optional `Deadline` date property
 - Optional `Team` property for the `Team: Task` title prefix
-
-The script writes each linked Apple Reminder ID back into `Apple Reminder ID`, so that property must already exist and be editable by the integration.
 
 ## Docs
 
@@ -71,8 +61,11 @@ The script writes each linked Apple Reminder ID back into `Apple Reminder ID`, s
 ## Behavior
 
 - One-way sync only: `Notion -> Apple Reminders`
-- Completing or editing a reminder in Apple Reminders does not update Notion
-- If a reminder is deleted manually while the Notion task is still active, the script recreates it on the next sync
+- The configured Apple Reminders list is generated output and is fully refreshed on each run
+- Completing, editing, or reorganizing reminders in that list is temporary and may be overwritten on the next sync
+- Complete tasks in Notion, not in the synced Apple Reminders list
+- Use a dedicated Reminders list for this script only
+- If a sync fails after clearing the list, run it again to rebuild the list
 
 ## Limitations
 
