@@ -17,6 +17,16 @@ Research: Revise abstract
 Personal: Buy groceries
 ```
 
+## Preview
+
+Notion task database:
+
+![Notion screenshot](screenshot/notion-screenshot.jpg)
+
+Apple Reminders output:
+
+![Apple Reminders screenshot](screenshot/reminders-screenshot.jpg)
+
 ## Requirements
 
 - iPhone, iPad, or Mac with Apple Reminders
