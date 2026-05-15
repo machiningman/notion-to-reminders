@@ -51,6 +51,34 @@ const REMINDERS_LIST_NAME = "Notion";
 
 Keep your Notion token only in your local Scriptable copy. Do not commit it.
 
+## Telegram Reminders
+
+A lightweight GitHub Actions workflow that sends a Telegram check-in message with your current "In development" tasks.
+
+### What it does
+
+- Queries the same Notion database every 2 hours from 11:00–20:00 Taiwan time, every day
+- Groups tasks by Team and shows Deadline if available
+- Sends a short message to your Telegram chat
+- Supports manual trigger for testing
+
+### Setup
+
+1. Create a Telegram bot via [@BotFather](https://t.me/BotFather) and get the bot token.
+2. Send a message to your bot, then get your chat ID from [@userinfobot](https://t.me/userinfobot).
+3. Add these secrets to your GitHub repo (**Settings > Secrets and variables > Actions**):
+
+| Secret | Value |
+|---|---|
+| `NOTION_TOKEN` | Your Notion internal integration token |
+| `NOTION_DATABASE_ID` | Your Notion database ID |
+| `TELEGRAM_BOT_TOKEN` | Token from @BotFather |
+| `TELEGRAM_CHAT_ID` | Your numeric chat ID |
+
+### Manual test
+
+Go to the **Actions** tab → **Hourly Notion Telegram Reminder** → **Run workflow**.
+
 ## Required Notion Properties
 
 This setup is based on a modified version of Notion's official [Kanban board template](https://www.notion.com/templates/kanban-board).
