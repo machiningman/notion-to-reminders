@@ -1,0 +1,32 @@
+name: Hourly Notion Telegram Reminder
+
+on:
+  # Manual trigger for testing
+  workflow_dispatch:
+
+  # Every hour during Taiwan working hours (13:00-19:00 Asia/Taipei), Monday to Friday
+  # Asia/Taipei = UTC+8, so 13:00-19:00 TST = 05:00-11:00 UTC
+  schedule:
+    - cron: "7 5-11 * * 1-5"
+
+jobs:
+  send-reminder:
+    name: Send Telegram Reminder
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run Telegram reminder script
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/notion-telegram-reminder.js
