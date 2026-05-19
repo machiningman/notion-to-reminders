@@ -12,6 +12,7 @@ const PROP_STATUS = "Status";
 const PROP_TEAM = "Team";
 const PROP_DEADLINE = "Deadline";
 const STATUS_TO_SYNC = "In development";
+const CRON_WINDOW_UTC = { start: 1, end: 13 };
 
 // Telegram message length cap (Unicode chars)
 const MAX_MESSAGE_LENGTH = 4000;
@@ -115,15 +116,32 @@ function getDeadline(page) {
   return prop.date.start; // Keep as ISO string like 2026-05-20
 }
 
+function getScheduledCronSlot() {
+  if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+    return null;
+  }
+  const now = new Date();
+  const utcH = now.getUTCHours();
+  const utcM = now.getUTCMinutes();
+  const slotUtcH = utcM >= 7 ? utcH : utcH - 1;
+  const slotTw = slotUtcH + 8;
+  return `${String(slotTw).padStart(2, '0')}:07`;
+}
+
 // ===== MESSAGE BUILDER =====
 function formatTaiwanTime() {
-  return new Date().toLocaleString("en-US", {
+  const base = new Date().toLocaleString("en-US", {
     timeZone: "Asia/Taipei",
     weekday: "short",
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
-  }) + " Taiwan time";
+  });
+  const slot = getScheduledCronSlot();
+  if (slot) {
+    return `${base} (Scheduled at ${slot})`;
+  }
+  return base;
 }
 
 function buildMessage(tasks) {
@@ -139,9 +157,6 @@ function buildMessage(tasks) {
     lines.push(`No current "${STATUS_TO_SYNC}" tasks. Enjoy the breather!`);
     return lines.join("\n");
   }
-
-  lines.push(`Current "${STATUS_TO_SYNC}" tasks:`);
-  lines.push("");
 
   // Group by team (empty team -> "__ungrouped__")
   const groups = new Map();
@@ -172,8 +187,6 @@ function buildMessage(tasks) {
 
     lines.push("");
   }
-
-  lines.push("Pick one task for the next 50 minutes.");
 
   let message = lines.join("\n");
 

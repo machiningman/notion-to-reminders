@@ -4,10 +4,10 @@ on:
   # Manual trigger for testing
   workflow_dispatch:
 
-  # Every 2 hours from 11:00-19:00 Taiwan time (UTC+8), every day
-  # 11:00-19:00 TST = 03:00-11:00 UTC
+  # Every hour from 09:00-21:00 Taiwan time (UTC+8), every day
+  # 09:00-21:00 TST = 01:00-13:00 UTC
   schedule:
-    - cron: "7 3-11/2 * * *"
+    - cron: "7 1-13 * * *"
 
 jobs:
   send-reminder:
